@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>سيكرت هتلر</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <!-- Landing / Lobby Screen -->
+  <div id="lobby-screen" class="screen active">
+    <div class="lobby-container">
+      <div class="game-title">
+        <h1>سيكرت هتلر</h1>
+        <p class="subtitle">SECRET HITLER</p>
+      </div>
+
+      <div id="name-section" class="lobby-section">
+        <input type="text" id="player-name" placeholder="اسمك..." maxlength="15" autocomplete="off">
+        <div class="lobby-buttons">
+          <button id="btn-create" class="btn btn-primary">إنشاء غرفة</button>
+          <div class="join-row">
+            <input type="text" id="room-code-input" placeholder="كود الغرفة" maxlength="5" autocomplete="off" style="text-transform: uppercase;">
+            <button id="btn-join" class="btn btn-secondary">دخول</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="waiting-room" class="lobby-section hidden">
+        <div class="room-code-display">
+          <span>كود الغرفة:</span>
+          <span id="display-room-code" class="code"></span>
+          <button id="btn-copy-code" class="btn btn-small" title="نسخ">نسخ</button>
+        </div>
+        <div id="players-list" class="players-list"></div>
+        <div class="player-count">
+          <span id="player-count">0</span>/10 لاعبين
+          <span class="min-notice">(الحد الأدنى 5)</span>
+        </div>
+        <button id="btn-start" class="btn btn-primary hidden">ابدأ اللعبة</button>
+        <p id="waiting-msg" class="waiting-msg">بانتظار الهوست يبدأ اللعبة...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Night Phase Screen -->
+  <div id="night-screen" class="screen">
+    <div class="night-container">
+      <h2>مرحلة الليل</h2>
+      <div id="night-role-info" class="role-card"></div>
+      <div id="night-team-info" class="team-info"></div>
+      <button id="btn-end-night" class="btn btn-primary">فهمت، كمّل</button>
+    </div>
+  </div>
+
+  <!-- Main Game Screen -->
+  <div id="game-screen" class="screen">
+    <div class="game-layout">
+      <!-- Header -->
+      <div class="game-header">
+        <div class="my-role-badge" id="my-role-badge"></div>
+        <div class="game-info-bar">
+          <div class="deck-info">
+            <span id="deck-count">0</span> كومة
+          </div>
+          <div class="election-tracker-mini">
+            فشل: <span id="election-tracker">0</span>/3
+          </div>
+          <div class="deck-info">
+            <span id="discard-count">0</span> مرمية
+          </div>
+        </div>
+      </div>
+
+      <!-- Policy Boards -->
+      <div class="boards-container">
+        <div class="board liberal-board">
+          <h3>السياسات الليبرالية</h3>
+          <div class="policy-slots" id="liberal-slots">
+            <div class="policy-slot"></div>
+            <div class="policy-slot"></div>
+            <div class="policy-slot"></div>
+            <div class="policy-slot"></div>
+            <div class="policy-slot"></div>
+          </div>
+        </div>
+        <div class="board fascist-board">
+          <h3>السياسات الفاشية</h3>
+          <div class="policy-slots" id="fascist-slots">
+            <div class="policy-slot"></div>
+            <div class="policy-slot"></div>
+            <div class="policy-slot"></div>
+            <div class="policy-slot"></div>
+            <div class="policy-slot"></div>
+            <div class="policy-slot"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Players Area -->
+      <div class="players-area" id="game-players"></div>
+
+      <!-- Action Area -->
+      <div class="action-area" id="action-area"></div>
+
+      <!-- Game Log -->
+      <div class="game-log" id="game-log">
+        <div class="log-header" onclick="toggleLog()">سجل الأحداث ▲</div>
+        <div class="log-entries" id="log-entries"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Over Screen -->
+  <div id="gameover-screen" class="screen">
+    <div class="gameover-container">
+      <h1 id="gameover-title"></h1>
+      <p id="gameover-reason"></p>
+      <div id="gameover-roles" class="gameover-roles"></div>
+      <button id="btn-new-game" class="btn btn-primary">لعبة جديدة</button>
+    </div>
+  </div>
+
+  <!-- Vote Results Overlay -->
+  <div id="vote-overlay" class="overlay hidden">
+    <div class="overlay-content">
+      <h2 id="vote-result-title"></h2>
+      <div id="vote-results-list"></div>
+      <div id="chaos-info" class="hidden"></div>
+      <button id="btn-close-votes" class="btn btn-primary">تمام</button>
+    </div>
+  </div>
+
+  <!-- Policy Enacted Overlay -->
+  <div id="policy-overlay" class="overlay hidden">
+    <div class="overlay-content">
+      <h2>تم تمرير سياسة!</h2>
+      <div id="enacted-policy-card" class="policy-card-large"></div>
+      <p id="power-announcement" class="hidden"></p>
+      <button id="btn-close-policy" class="btn btn-primary">تمام</button>
+    </div>
+  </div>
+
+  <!-- Investigation Result Overlay -->
+  <div id="investigate-overlay" class="overlay hidden">
+    <div class="overlay-content">
+      <h2>نتيجة التحقيق</h2>
+      <p id="investigate-result"></p>
+      <button id="btn-close-investigate" class="btn btn-primary">فهمت</button>
+    </div>
+  </div>
+
+  <!-- Peek Overlay -->
+  <div id="peek-overlay" class="overlay hidden">
+    <div class="overlay-content">
+      <h2>السياسات الثلاث القادمة</h2>
+      <div id="peek-policies" class="peek-cards"></div>
+      <button id="btn-close-peek" class="btn btn-primary">فهمت</button>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/game.js"></script>
+</body>
+</html>
